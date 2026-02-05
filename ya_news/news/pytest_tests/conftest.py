@@ -1,9 +1,17 @@
 import pytest
 
-from django.urls import reverse
 from django.test.client import Client
+from django.contrib.auth import get_user_model
 
 from news.models import News, Comment
+
+
+User = get_user_model()
+
+
+@pytest.fixture(autouse=True)
+def enable_db_access_for_all_tests():
+    pass
 
 
 @pytest.fixture
@@ -32,7 +40,6 @@ def not_author_client(not_author):
 
 @pytest.fixture
 def news():
-    """News БЕЗ author — только title/text/date."""
     return News.objects.create(
         title='Заголовок',
         text='Текст заметки'
@@ -51,53 +58,3 @@ def comment(author, news):
 @pytest.fixture
 def comment_id_for_args(comment):
     return (comment.id,)
-
-
-@pytest.fixture
-def anonymous_client():
-    """Анонимный клиент."""
-    return Client()
-
-
-@pytest.fixture
-def multiple_news():
-    """Несколько новостей для тестов сортировки."""
-    return News.objects.bulk_create([
-        News(title=f'News {i}', text=f'Text {i}')
-        for i in range(5)
-    ])
-
-
-@pytest.fixture
-def comment_text():
-    return 'Текст комментария'
-
-
-@pytest.fixture
-def new_comment_text():
-    return 'Обновлённый комментарий'
-
-
-@pytest.fixture
-def news_url(news):
-    return reverse('news:detail', args=(news.pk,))
-
-
-@pytest.fixture
-def url_to_comments(news_url):
-    return f'{news_url}#comments'
-
-
-@pytest.fixture
-def edit_url(comment):
-    return reverse('news:edit', args=(comment.pk,))
-
-
-@pytest.fixture
-def delete_url(comment):
-    return reverse('news:delete', args=(comment.pk,))
-
-
-@pytest.fixture
-def form_data(comment_text):
-    return {'text': comment_text}
