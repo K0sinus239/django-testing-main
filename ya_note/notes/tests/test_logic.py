@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
-from django.urls import reverse
+
+from http import HTTPStatus
 
 from notes.models import Note
 from notes.tests.common import BaseTestCase
@@ -18,10 +19,9 @@ class TestNoteCreation(BaseTestCase):
 
     def test_anonymous_user_cant_create_note(self):
         notes_count_before = Note.objects.count()
-        response = self.anonymous_client.post(
-            self.add_url, data=self.form_data)
-        login_url = reverse('users:login')
-        expected_url = f'{login_url}?next={self.add_url}'
+        response = self.anonymous_client.post(self.add_url,
+                                              data=self.form_data)
+        expected_url = f'{self.login_url}?next={self.add_url}'
         self.assertRedirects(response, expected_url)
         self.assertEqual(Note.objects.count(), notes_count_before)
 
@@ -34,8 +34,8 @@ class TestNoteSlugValidation(BaseTestCase):
             form=response.context['form'],
             field='slug',
             errors=(
-                f"{self.note.slug} - такой slug уже существует, "
-                "придумайте уникальное значение!"
+                f'{self.note.slug} - такой slug уже существует, '
+                'придумайте уникальное значение!'
             )
         )
 
@@ -66,3 +66,46 @@ class TestNoteEditDelete(BaseTestCase):
         response = self.author_client.post(self.delete_url)
         self.assertRedirects(response, self.success_url)
         self.assertEqual(Note.objects.count(), notes_count_before - 1)
+
+    def test_reader_cant_edit_note(self):
+        response = self.reader_client.get(self.edit_url)
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+
+    def test_reader_cant_edit_note_post(self):
+        response = self.reader_client.post(self.edit_url,
+                                           data=self.edit_form_data)
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+
+    def test_reader_cant_delete_note(self):
+        notes_count_before = Note.objects.count()
+        response = self.reader_client.post(self.delete_url)
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+        self.assertEqual(Note.objects.count(), notes_count_before)
+
+    def test_anonymous_cant_edit_note(self):
+        response = self.anonymous_client.get(self.edit_url)
+        expected_url = f'{self.login_url}?next={self.edit_url}'
+        self.assertRedirects(response, expected_url)
+
+    def test_anonymous_cant_delete_note(self):
+        notes_count_before = Note.objects.count()
+        response = self.anonymous_client.post(self.delete_url)
+        expected_url = f'{self.login_url}?next={self.delete_url}'
+        self.assertRedirects(response, expected_url)
+        self.assertEqual(Note.objects.count(), notes_count_before)
+
+
+class TestNoteDetail(BaseTestCase):
+    def test_author_sees_detail(self):
+        response = self.author_client.get(self.detail_url)
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertContains(response, self.note.title)
+
+    def test_reader_cant_see_note(self):
+        response = self.reader_client.get(self.detail_url)
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+
+    def test_anonymous_cant_see_note(self):
+        response = self.anonymous_client.get(self.detail_url)
+        expected_url = f'{self.login_url}?next={self.detail_url}'
+        self.assertRedirects(response, expected_url)

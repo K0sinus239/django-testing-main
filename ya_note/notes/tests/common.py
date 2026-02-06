@@ -11,17 +11,6 @@ TEST_SLUG = 'moya-zametka'
 AUTHOR_USERNAME = 'Лев Толстой'
 READER_USERNAME = 'Читатель простой'
 
-HOME_URL = 'notes:home'
-LIST_URL = 'notes:list'
-ADD_URL = 'notes:add'
-SUCCESS_URL = 'notes:success'
-DETAIL_URL = 'notes:detail'
-EDIT_URL = 'notes:edit'
-DELETE_URL = 'notes:delete'
-LOGIN_URL = 'users:login'
-SIGNUP_URL = 'users:signup'
-LOGOUT_URL = 'users:logout'
-
 
 class BaseTestCase(TestCase):
     """Базовый класс."""
@@ -39,12 +28,16 @@ class BaseTestCase(TestCase):
             author=cls.author,
             slug=TEST_SLUG
         )
+        cls.home_url = reverse('notes:home')
         cls.list_url = reverse('notes:list')
         cls.add_url = reverse('notes:add')
         cls.detail_url = reverse('notes:detail', args=[TEST_SLUG])
         cls.edit_url = reverse('notes:edit', args=[TEST_SLUG])
         cls.delete_url = reverse('notes:delete', args=[TEST_SLUG])
         cls.success_url = reverse('notes:success')
+        cls.login_url = reverse('users:login')
+        cls.signup_url = reverse('users:signup')
+        cls.logout_url = reverse('users:logout')
         cls.form_data = {
             'title': cls.NOTE_TITLE,
             'text': cls.NOTE_TEXT,
@@ -55,10 +48,8 @@ class BaseTestCase(TestCase):
             'text': 'Новый текст',
             'slug': 'novyy-zagolovok'
         }
-
-    def setUp(self):
-        self.author_client = Client()
-        self.author_client.force_login(self.author)
-        self.reader_client = Client()
-        self.reader_client.force_login(self.reader)
-        self.anonymous_client = Client()
+        cls.author_client = Client()
+        cls.author_client.force_login(cls.author)
+        cls.reader_client = Client()
+        cls.reader_client.force_login(cls.reader)
+        cls.anonymous_client = Client()
