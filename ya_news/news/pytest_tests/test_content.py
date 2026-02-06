@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.conf import settings
 
 from news.forms import CommentForm
 
@@ -12,6 +13,12 @@ class TestHomePage:
         all_dates = [news.date for news in object_list]
         sorted_dates = sorted(all_dates, reverse=True)
         assert all_dates == sorted_dates
+
+    def test_home_page_news_count(self, client, home_url, home_page_news):
+        response = client.get(home_url)
+        object_list = response.context['object_list']
+        expected_count = settings.NEWS_COUNT_ON_HOME_PAGE
+        assert len(object_list) == expected_count
 
 
 class TestDetailPage:

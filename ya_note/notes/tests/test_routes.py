@@ -24,12 +24,10 @@ class TestRoutes(BaseTestCase):
             (self.delete_url, self.author.username, HTTPStatus.OK),
             (self.delete_url, self.reader.username, HTTPStatus.NOT_FOUND),
         ]
-        for url, username, expected_status in test_cases:
-            with self.subTest(url=url, username=username,
+        for url, client, expected_status in test_cases:
+            with self.subTest(url=url, username=client,
                               status=expected_status):
-                if username is None:
-                    response = self.anonymous_client.get(url)
-                elif username == self.author.username:
+                if client == self.author.username:
                     response = self.author_client.get(url)
                 else:
                     response = self.reader_client.get(url)

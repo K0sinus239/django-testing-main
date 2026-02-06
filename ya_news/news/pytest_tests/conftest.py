@@ -20,6 +20,21 @@ def enable_db_access_for_all_tests(db):
 
 
 @pytest.fixture
+def detail_url(news):
+    return reverse('news:detail', args=[news.id])
+
+
+@pytest.fixture
+def edit_url(comment):
+    return reverse('news:edit', args=[comment.id])
+
+
+@pytest.fixture
+def delete_url(comment):
+    return reverse('news:delete', args=[comment.id])
+
+
+@pytest.fixture
 def author(django_user_model):
     return django_user_model.objects.create(username='Автор')
 
@@ -56,18 +71,8 @@ def comment(author, news):
     return Comment.objects.create(
         news=news,
         author=author,
-        text='Текст комментария'
+        text='Текст комментария',
     )
-
-
-@pytest.fixture
-def comment_id_for_args(comment):
-    return (comment.id,)
-
-
-@pytest.fixture
-def news_id(news):
-    return (news.id,)
 
 
 @pytest.fixture
@@ -81,33 +86,39 @@ def home_url():
 
 
 @pytest.fixture
+def login_url():
+    return reverse('users:login')
+
+
+@pytest.fixture
+def signup_url():
+    return reverse('users:signup')
+
+
+@pytest.fixture
 def home_page_news():
-    """Фикстура для создания пачки новостей для тестовой домашней страницы."""
     today = datetime.today()
-    news_data = [
+    News.objects.bulk_create(
         News(
             title=f'Новость {index}',
             text='Просто текст.',
             date=today - timedelta(days=index)
         )
         for index in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1)
-    ]
-    News.objects.bulk_create(news_data)
+    )
 
 
 @pytest.fixture
-def detail_news():
-    """Фикстура для создания новости с пачкой комментариев."""
-    news = News.objects.create(title='Тестовая новость', text='Просто текст.')
+def detail_news(news, author):
     now = timezone.now()
-    author = User.objects.create(username='Комментатор')
-    for index in range(10):
-        Comment.objects.create(
-            news=news,
-            author=author,
-            text=f'Tекст {index}',
-            created=now + timedelta(days=index)
-        )
+    Comment.objects.bulk_create(
+        Comment(news=news, author=author, text=f'Tекст {index}')
+        for index in range(10)
+    )
+    comments = Comment.objects.filter(news=news)
+    for index, comment in enumerate(comments):
+        comment.created = now + timedelta(days=index)
+        comment.save(update_fields=['created'])
     return news
 
 
