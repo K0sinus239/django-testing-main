@@ -11,26 +11,23 @@ class TestRoutes(BaseTestCase):
     """Тест маршрутов."""
     def test_status_codes(self):
         test_cases = [
-            (self.home_url, None, HTTPStatus.OK),
-            (self.login_url, None, HTTPStatus.OK),
-            (self.signup_url, None, HTTPStatus.OK),
-            (self.list_url, self.author.username, HTTPStatus.OK),
-            (self.list_url, self.reader.username, HTTPStatus.OK),
-            (self.add_url, self.author.username, HTTPStatus.OK),
-            (self.detail_url, self.author.username, HTTPStatus.OK),
-            (self.detail_url, self.reader.username, HTTPStatus.NOT_FOUND),
-            (self.edit_url, self.author.username, HTTPStatus.OK),
-            (self.edit_url, self.reader.username, HTTPStatus.NOT_FOUND),
-            (self.delete_url, self.author.username, HTTPStatus.OK),
-            (self.delete_url, self.reader.username, HTTPStatus.NOT_FOUND),
+            (self.home_url, self.anonymous_client, HTTPStatus.OK),
+            (self.login_url, self.anonymous_client, HTTPStatus.OK),
+            (self.signup_url, self.anonymous_client, HTTPStatus.OK),
+            (self.list_url, self.author_client, HTTPStatus.OK),
+            (self.list_url, self.reader_client, HTTPStatus.OK),
+            (self.add_url, self.author_client, HTTPStatus.OK),
+            (self.detail_url, self.author_client, HTTPStatus.OK),
+            (self.detail_url, self.reader_client, HTTPStatus.NOT_FOUND),
+            (self.edit_url, self.author_client, HTTPStatus.OK),
+            (self.edit_url, self.reader_client, HTTPStatus.NOT_FOUND),
+            (self.delete_url, self.author_client, HTTPStatus.OK),
+            (self.delete_url, self.reader_client, HTTPStatus.NOT_FOUND),
         ]
         for url, client, expected_status in test_cases:
-            with self.subTest(url=url, username=client,
+            with self.subTest(url=url, client=client,
                               status=expected_status):
-                if client == self.author.username:
-                    response = self.author_client.get(url)
-                else:
-                    response = self.reader_client.get(url)
+                response = client.get(url)
                 self.assertEqual(response.status_code, expected_status)
 
     def test_redirects(self):

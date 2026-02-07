@@ -26,12 +26,12 @@ def detail_url(news):
 
 @pytest.fixture
 def edit_url(comment):
-    return reverse('news:edit', args=[comment.id])
+    return reverse('news:edit', args=(comment.id,))
 
 
 @pytest.fixture
 def delete_url(comment):
-    return reverse('news:delete', args=[comment.id])
+    return reverse('news:delete', args=(comment.id,))
 
 
 @pytest.fixture
@@ -120,8 +120,3 @@ def detail_news(news, author):
         comment.created = now + timedelta(days=index)
         comment.save(update_fields=['created'])
     return news
-
-
-@pytest.fixture
-def detail_url(detail_news):
-    return reverse('news:detail', args=(detail_news.id,))

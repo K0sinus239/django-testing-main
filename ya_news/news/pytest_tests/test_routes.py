@@ -1,44 +1,34 @@
 import pytest
+
 from http import HTTPStatus
-from django.urls import reverse
+
 from pytest_django.asserts import assertRedirects
 
 
-@pytest.mark.parametrize('name', [
-    'news:home',
-    'users:login',
-    'users:signup',
-])
-def test_pages_no_args(client, name):
-    url = reverse(name)
-    assert client.get(url).status_code == HTTPStatus.OK
-
-
-def test_detail_page(client, news):
-    url = reverse('news:detail', args=[news.id])
-    assert client.get(url).status_code == HTTPStatus.OK
-
-
 @pytest.mark.parametrize(
-    'client_name, name, expected_status',
+    'client_name, url_fixture_name, expected_status',
     [
-        ('author_client', 'news:edit', HTTPStatus.OK),
-        ('author_client', 'news:delete', HTTPStatus.OK),
-        ('not_author_client', 'news:edit', HTTPStatus.NOT_FOUND),
-        ('not_author_client', 'news:delete', HTTPStatus.NOT_FOUND),
+        (None, 'home_url', HTTPStatus.OK),
+        (None, 'login_url', HTTPStatus.OK),
+        (None, 'signup_url', HTTPStatus.OK),
+        (None, 'detail_url', HTTPStatus.OK),
+        ('author_client', 'edit_url', HTTPStatus.OK),
+        ('author_client', 'delete_url', HTTPStatus.OK),
+        ('not_author_client', 'edit_url', HTTPStatus.NOT_FOUND),
+        ('not_author_client', 'delete_url', HTTPStatus.NOT_FOUND),
     ]
 )
-def test_comment_access_rights(
-        request, comment, client_name, name, expected_status):
-    client = request.getfixturevalue(client_name)
-    url = reverse(name, args=(comment.id,))
+def test_pages_access_rights(request, client_name, url_fixture_name,
+                             expected_status):
+    client = request.getfixturevalue(client_name or 'anon_client')
+    url = request.getfixturevalue(url_fixture_name)
     response = client.get(url)
     assert response.status_code == expected_status
 
 
-@pytest.mark.parametrize('name', ['news:edit', 'news:delete'])
-def test_anonymous_redirects(anon_client, comment, name):
-    login_url = reverse('users:login')
-    url = reverse(name, args=(comment.id,))
+@pytest.mark.parametrize('url_fixture_name', ['edit_url', 'delete_url'])
+def test_anonymous_redirects(request, anon_client, url_fixture_name):
+    login_url = request.getfixturevalue('login_url')
+    url = request.getfixturevalue(url_fixture_name)
     expected_redirect = f'{login_url}?next={url}'
     assertRedirects(anon_client.get(url), expected_redirect)

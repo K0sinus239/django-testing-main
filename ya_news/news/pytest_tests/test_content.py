@@ -18,7 +18,7 @@ class TestHomePage:
         response = client.get(home_url)
         object_list = response.context['object_list']
         expected_count = settings.NEWS_COUNT_ON_HOME_PAGE
-        assert len(object_list) == expected_count
+        assert object_list.count() == expected_count
 
 
 class TestDetailPage:
